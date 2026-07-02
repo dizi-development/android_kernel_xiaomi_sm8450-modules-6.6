@@ -426,6 +426,28 @@ audio_modules.register(
         "wm_adsp.c",
     ],
 )
+# >>>> SIA91XX MODULES <<<<
+audio_modules.register(
+    name = "sia91xx_dlkm",
+    path = ASOC_CODECS_PATH + "/sia91xx",
+    config_option = "CONFIG_SND_SOC_SIA91XX",
+    srcs = [
+        "sipa.c",
+        "sipa_91xx.c",
+        "sipa_aux_dev_if.c",
+        "sipa_parameter.c",
+        "sipa_regmap.c",
+    ],
+)
+audio_modules.register(
+    name = "sia91xx_tuning_dlkm",
+    path = ASOC_CODECS_PATH + "/sia91xx",
+    config_option = "CONFIG_SND_SOC_SIA91XX",
+    srcs = [
+        "sipa_tuning_if.c",
+        "sipa_tuning_misc.c",
+    ],
+)
 # >>>> WSA884X MODULE <<<<
 audio_modules.register(
     name = "wsa884x_dlkm",
