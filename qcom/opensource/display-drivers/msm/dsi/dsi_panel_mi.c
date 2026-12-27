@@ -223,6 +223,9 @@ void dsi_panel_mi_parse(struct dsi_panel *panel)
 			ARRAY_SIZE(mi->dbv_skip));
 	utils->read_u32(utils->data, "mi,bl-sync-threshold",
 			&mi->bl_sync_threshold);
+	utils->read_u32(utils->data, "mi,bl-scale-permille",
+			&mi->bl_scale_permille);
+	utils->read_u32(utils->data, "mi,bl-scale-max", &mi->bl_scale_max);
 	utils->read_u32_array(utils->data, "mi,power-off-delay-ms",
 			mi->power_off_delay_ms, ARRAY_SIZE(mi->power_off_delay_ms));
 	utils->read_u32(utils->data, "mi,post-unprepare-delay-ms",
@@ -397,6 +400,19 @@ bool dsi_panel_mi_set_backlight(struct dsi_panel *panel, u32 *bl_lvl)
 		*bl_lvl = min(*bl_lvl, normal_max);
 
 	return false;
+}
+
+/* Panels lit by a separate chip reach full brightness below the highest level */
+u32 dsi_panel_mi_scale_backlight(struct dsi_panel *panel, u32 bl_lvl)
+{
+	struct dsi_panel_mi *mi = &panel->mi;
+
+	if (!mi->bl_scale_permille)
+		return bl_lvl;
+
+	bl_lvl = bl_lvl * mi->bl_scale_permille / 1000;
+
+	return mi->bl_scale_max ? min(bl_lvl, mi->bl_scale_max) : bl_lvl;
 }
 
 void dsi_panel_mi_leave_hbm(struct dsi_panel *panel)
