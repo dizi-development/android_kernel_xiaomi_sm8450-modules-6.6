@@ -1154,7 +1154,10 @@ static int icnss_get_bdf_file_name(struct icnss_priv *priv,
 		}
 		break;
 	case ICNSS_BDF_REGDB:
-		snprintf(filename_tmp, filename_len, REGDB_FILE_NAME_XIAOMI);
+		if (hw_platform_ver == HARDWARE_PROJECT_L9S)
+			snprintf(filename_tmp, filename_len, REGDB_FILE_NAME_XIAOMI);
+		else
+			snprintf(filename_tmp, filename_len, REGDB_FILE_NAME);
 		break;
 	default:
 		icnss_pr_err("Invalid BDF type: %d\n",
