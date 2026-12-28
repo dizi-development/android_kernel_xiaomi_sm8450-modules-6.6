@@ -251,6 +251,14 @@ void dsi_panel_mi_parse(struct dsi_panel *panel)
 	    utils->read_u32_array(utils->data, "mi,dfps-vfp", mi->dfps_vfp,
 			mi->dfps_vfp_count))
 		mi->dfps_vfp_count = 0;
+
+	mi->dfps_hporch_count = utils->count_u32_elems(utils->data,
+			"mi,dfps-hporch");
+	if (mi->dfps_hporch_count <= 0 || mi->dfps_hporch_count % 3 ||
+	    mi->dfps_hporch_count > ARRAY_SIZE(mi->dfps_hporch) ||
+	    utils->read_u32_array(utils->data, "mi,dfps-hporch",
+			mi->dfps_hporch, mi->dfps_hporch_count))
+		mi->dfps_hporch_count = 0;
 }
 
 void dsi_panel_mi_parse_cmd_update(struct dsi_panel_cmd_set *set,
@@ -896,7 +904,7 @@ void dsi_panel_mi_fps_pen(struct dsi_panel *panel)
 	panel->mi.last_fps = panel->cur_mode->timing.refresh_rate;
 }
 
-void dsi_panel_mi_override_dfps_vfp(struct dsi_panel *panel,
+void dsi_panel_mi_override_dfps_porches(struct dsi_panel *panel,
 		struct dsi_display_mode *mode)
 {
 	struct dsi_panel_mi *mi = &panel->mi;
@@ -905,4 +913,11 @@ void dsi_panel_mi_override_dfps_vfp(struct dsi_panel *panel,
 	for (i = 0; i < mi->dfps_vfp_count; i += 2)
 		if (mode->timing.refresh_rate == mi->dfps_vfp[i])
 			mode->timing.v_front_porch = mi->dfps_vfp[i + 1];
+
+	for (i = 0; i < mi->dfps_hporch_count; i += 3) {
+		if (mode->timing.refresh_rate == mi->dfps_hporch[i]) {
+			mode->timing.h_front_porch = mi->dfps_hporch[i + 1];
+			mode->timing.h_back_porch = mi->dfps_hporch[i + 2];
+		}
+	}
 }
