@@ -19,6 +19,7 @@
 #include "sde_dsc_helper.h"
 #include "sde_vdc_helper.h"
 #include "mi_backlight_sy7758.h"
+#include "mi_bias_ocp2131.h"
 
 /**
  * topology is currently defined by a set of following 3 values:
@@ -357,6 +358,8 @@ static int dsi_panel_power_on(struct dsi_panel *panel)
 {
 	int rc = 0;
 
+	bias_enable();
+
 	rc = dsi_pwr_enable_regulator(&panel->power_info, true);
 	if (rc) {
 		DSI_ERR("[%s] failed to enable vregs, rc=%d\n",
@@ -434,6 +437,8 @@ static int dsi_panel_power_off(struct dsi_panel *panel)
 	if (rc)
 		DSI_ERR("[%s] failed to enable vregs, rc=%d\n",
 				panel->name, rc);
+
+	bias_disable();
 
 	return rc;
 }
