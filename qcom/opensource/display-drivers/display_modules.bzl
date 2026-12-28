@@ -139,6 +139,7 @@ module_entry(
             "msm/dsi/dsi_panel.c",
             "msm/dsi/dsi_panel_mi.c",
             "msm/dsi/dsi_display_mi.c",
+            "msm/mi_disp/mi_backlight_sy7758.c",
             "msm/dsi/dsi_clk_manager.c",
             "msm/dsi/dsi_display_test.c",
          ],
