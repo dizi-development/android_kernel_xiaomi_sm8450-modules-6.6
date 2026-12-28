@@ -833,6 +833,69 @@ void dsi_panel_mi_fps_gamma(struct dsi_panel *panel)
 		DSI_ERR("[%s] failed to switch fps gamma\n", panel->name);
 }
 
+static enum dsi_cmd_set_type dsi_panel_mi_fps_pen_type(struct dsi_panel *panel)
+{
+	switch (panel->cur_mode->timing.refresh_rate) {
+	case 30:
+		return DSI_CMD_SET_DISP_PEN_30HZ;
+	case 48:
+		return DSI_CMD_SET_DISP_PEN_48HZ;
+	case 50:
+		return DSI_CMD_SET_DISP_PEN_50HZ;
+	case 60:
+		return DSI_CMD_SET_DISP_PEN_60HZ;
+	case 90:
+		return DSI_CMD_SET_DISP_PEN_90HZ;
+	case 120:
+		return DSI_CMD_SET_DISP_PEN_120HZ;
+	default:
+		return DSI_CMD_SET_MAX;
+	}
+}
+
+bool dsi_panel_mi_has_fps_pen(struct dsi_panel *panel)
+{
+	enum dsi_cmd_set_type type;
+
+	if (!panel->cur_mode || !panel->cur_mode->priv_info)
+		return false;
+
+	type = dsi_panel_mi_fps_pen_type(panel);
+
+	return type != DSI_CMD_SET_MAX &&
+			panel->cur_mode->priv_info->cmd_sets[type].count;
+}
+
+/*
+ * Called with panel_lock held, before switching the video mode refresh rate.
+ * Returns true if the pen setting was cleared.
+ */
+bool dsi_panel_mi_fps_pen_clear(struct dsi_panel *panel)
+{
+	if (!panel->panel_initialized || panel->mi.last_fps != 60 ||
+	    panel->cur_mode->timing.refresh_rate == 120)
+		return false;
+
+	if (dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_DISP_PEN_CLEAR)) {
+		DSI_ERR("[%s] failed to clear fps pen setting\n", panel->name);
+		return false;
+	}
+
+	return true;
+}
+
+/* Called with panel_lock held, after switching the video mode refresh rate */
+void dsi_panel_mi_fps_pen(struct dsi_panel *panel)
+{
+	if (!panel->panel_initialized || !dsi_panel_mi_has_fps_pen(panel))
+		return;
+
+	if (dsi_panel_tx_cmd_set(panel, dsi_panel_mi_fps_pen_type(panel)))
+		DSI_ERR("[%s] failed to switch fps pen setting\n", panel->name);
+
+	panel->mi.last_fps = panel->cur_mode->timing.refresh_rate;
+}
+
 void dsi_panel_mi_override_dfps_vfp(struct dsi_panel *panel,
 		struct dsi_display_mode *mode)
 {

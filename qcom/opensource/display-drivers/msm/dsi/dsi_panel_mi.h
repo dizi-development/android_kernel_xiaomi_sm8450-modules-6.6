@@ -175,6 +175,12 @@ bool dsi_panel_mi_has_fps_gamma(struct dsi_panel *panel);
 
 void dsi_panel_mi_fps_gamma(struct dsi_panel *panel);
 
+bool dsi_panel_mi_has_fps_pen(struct dsi_panel *panel);
+
+bool dsi_panel_mi_fps_pen_clear(struct dsi_panel *panel);
+
+void dsi_panel_mi_fps_pen(struct dsi_panel *panel);
+
 void dsi_panel_mi_override_dfps_vfp(struct dsi_panel *panel,
 		struct dsi_display_mode *mode);
 
