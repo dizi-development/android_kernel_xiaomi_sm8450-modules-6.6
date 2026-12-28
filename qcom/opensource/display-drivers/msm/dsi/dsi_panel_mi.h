@@ -74,6 +74,9 @@ enum dsi_panel_mi_doze {
  *                receiving @vdc_param in order.
  * @vdc_update_count: Number of u32 in @vdc_update.
  * @underflow_black: Show black instead of blue on video mode underflows.
+ * @gesture_power: Panel power and reset are shared with the touchscreen and
+ *                stay on while it has to detect gestures.
+ * @power_kept:   Panel power was kept on for the touchscreen.
  * @dfps_vfp:     <fps vfp> pairs overriding the dynamic fps front porches.
  * @dfps_vfp_count: Number of u32 in @dfps_vfp.
  * @dfps_hporch:  <fps hfp hbp> triples overriding the dynamic fps horizontal
@@ -138,6 +141,8 @@ struct dsi_panel_mi {
 	int vdc_update_count;
 
 	bool underflow_black;
+	bool gesture_power;
+	bool power_kept;
 	u32 dfps_vfp[8];
 	int dfps_vfp_count;
 	u32 dfps_hporch[12];
@@ -171,6 +176,8 @@ void dsi_panel_mi_esd_irq_ctrl(struct dsi_panel *panel, bool enable);
 enum dsi_cmd_set_type dsi_panel_mi_timing_switch_type(struct dsi_panel *panel);
 
 void dsi_panel_mi_post_timing_switch(struct dsi_panel *panel);
+
+bool dsi_panel_mi_keep_power(struct dsi_panel *panel);
 
 void dsi_panel_mi_read_batch(struct dsi_panel *panel);
 

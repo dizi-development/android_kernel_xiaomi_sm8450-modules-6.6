@@ -5,6 +5,7 @@
 
 #include <linux/delay.h>
 #include <linux/gpio.h>
+#include <linux/input/xiaomi_touch_gesture.h>
 #include <linux/interrupt.h>
 #include <linux/of_gpio.h>
 #include <linux/slab.h>
@@ -245,6 +246,7 @@ void dsi_panel_mi_parse(struct dsi_panel *panel)
 
 	mi->underflow_black = utils->read_bool(utils->data,
 			"mi,underflow-color-black");
+	mi->gesture_power = utils->read_bool(utils->data, "mi,gesture-power");
 	mi->dfps_vfp_count = utils->count_u32_elems(utils->data, "mi,dfps-vfp");
 	if (mi->dfps_vfp_count <= 0 || mi->dfps_vfp_count % 2 ||
 	    mi->dfps_vfp_count > ARRAY_SIZE(mi->dfps_vfp) ||
@@ -746,6 +748,16 @@ void dsi_panel_mi_post_timing_switch(struct dsi_panel *panel)
 	}
 
 	mi->last_fps = panel->cur_mode->timing.refresh_rate;
+}
+
+/* Called before powering off the panel */
+bool dsi_panel_mi_keep_power(struct dsi_panel *panel)
+{
+	panel->mi.power_kept = panel->mi.gesture_power &&
+			system_state == SYSTEM_RUNNING &&
+			xiaomi_touch_doubletap_enabled();
+
+	return panel->mi.power_kept;
 }
 
 void dsi_panel_mi_read_batch(struct dsi_panel *panel)
