@@ -97,11 +97,6 @@
 /* pulse electrical level opposite with the polarity */
 #define EPOLAR								(101)
 
-extern bool check_smartpa_type(const char *name);
-extern int set_smartpa_type(const char *name, unsigned int size);
-extern int get_smartpa_type(void);
-extern void set_smartpa_codec(struct device *dev, const char *dai_name);
-
 static ssize_t sipa_cmd_show(struct device *cd,
 	struct device_attribute *attr, char *buf);
 static ssize_t sipa_cmd_store(struct device *cd,
@@ -2289,12 +2284,6 @@ int sipa_i2c_probe(
 
 	pr_info("[ info][%s] %s: i2c addr = 0x%02x \n",
 		LOG_FLAG, __func__, client->addr);
-	if (!check_smartpa_type("sia91xx")) {
-		pr_warn("[ warn][%s] %s: smartpa type %d already probed, abort",
-					LOG_FLAG, __func__, get_smartpa_type());
-		return -ENODEV;
-	}
-
 	if (!i2c_check_functionality(client->adapter, I2C_FUNC_I2C)) {
 		pr_err("[  err][%s] %s: i2c_check_functionality return -ENODEV \n",
 			LOG_FLAG, __func__);
@@ -2392,8 +2381,6 @@ int sipa_i2c_probe(
 			return ret;
 		}
 
-		set_smartpa_type("sia91xx", sizeof("sia91xx"));
-
 		if (gpio_is_valid(si_pa->spksw_gpio)) {
 			ret = devm_gpio_request_one(&client->dev, si_pa->spksw_gpio, GPIOF_OUT_INIT_LOW, "sia91xx_spksw");
 			if (ret) {
@@ -2427,7 +2414,6 @@ int sipa_i2c_probe(
 			return ret;
 		}
 		pr_info("[info][%s] snd_soc_register_codec ret = %d !\n", __func__, ret);
-		set_smartpa_codec(&client->dev, dai[0].name);
 	}
 
 	if (CHIP_TYPE_UNKNOWN != si_pa->chip_type && !IS_SUPPORT_OWI_TYPE(si_pa->chip_type)) {
@@ -2907,12 +2893,6 @@ static int sipa_probe(struct platform_device *pdev)
 	}
 	
 	pr_info("[ info][%s] %s: probe \n", LOG_FLAG, __func__);
-
-	if (!check_smartpa_type("sia91xx")) {
-		pr_warn("[ warn][%s] %s: smartpa type %d already probed, abort",
-					LOG_FLAG, __func__, get_smartpa_type());
-		return -ENODEV;
-	}
 
 	si_pa = create_sipa_dev(&pdev->dev);
 	if (NULL == si_pa) {
