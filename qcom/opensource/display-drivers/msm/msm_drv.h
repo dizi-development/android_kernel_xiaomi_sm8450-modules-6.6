@@ -463,6 +463,7 @@ struct msm_roi_caps {
  * @half_panel_pu            True for single and dual dsc encoders if partial
  *                           update sets the roi width to half of mode width
  *                           False in all other cases
+ * @rgb888_pclk:             Panel timings count 24 bit pixel clocks.
  */
 struct msm_display_dsc_info {
 	struct drm_dsc_config config;
@@ -487,6 +488,7 @@ struct msm_display_dsc_info {
 	u32 dsc_4hsmerge_alignment;
 	bool half_panel_pu;
 	u32 rc_profile;
+	bool rgb888_pclk;
 };
 
 /* Panel vendor specific DSC rate control tweaks */
