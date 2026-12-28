@@ -5114,10 +5114,51 @@ static void _sde_encoder_mi_fps_gamma(struct sde_encoder_virt *sde_enc)
 	mutex_unlock(&panel->panel_lock);
 }
 
+/*
+ * Xiaomi panels with pen support need a setting matching the new refresh rate.
+ * Returns the panel with panel_lock held if the setting has to be sent.
+ */
+static struct dsi_panel *_sde_encoder_mi_fps_pen_prepare(
+		struct sde_encoder_virt *sde_enc)
+{
+	struct drm_bridge *bridge;
+	struct dsi_bridge *c_bridge;
+	struct dsi_panel *panel;
+
+	if (sde_enc->disp_info.intf_type != DRM_MODE_CONNECTOR_DSI ||
+	    !sde_encoder_check_curr_mode(&sde_enc->base, MSM_DISPLAY_VIDEO_MODE))
+		return NULL;
+
+	bridge = drm_bridge_chain_get_first_bridge(&sde_enc->base);
+	if (!bridge)
+		return NULL;
+
+	c_bridge = container_of(bridge, struct dsi_bridge, base);
+	if (!c_bridge->display || !c_bridge->display->panel ||
+	    !(c_bridge->dsi_mode.dsi_mode_flags & DSI_MODE_FLAG_VRR))
+		return NULL;
+
+	panel = c_bridge->display->panel;
+	mutex_lock(&panel->panel_lock);
+	if (!dsi_panel_mi_has_fps_pen(panel)) {
+		mutex_unlock(&panel->panel_lock);
+		return NULL;
+	}
+
+	_sde_encoder_vid_wait_for_active(sde_enc);
+	if (dsi_panel_mi_fps_pen_clear(panel)) {
+		sde_encoder_wait_for_event(&sde_enc->base, MSM_ENC_VBLANK);
+		_sde_encoder_vid_wait_for_active(sde_enc);
+	}
+
+	return panel;
+}
+
 void sde_encoder_kickoff(struct drm_encoder *drm_enc, bool config_changed)
 {
 	struct sde_encoder_virt *sde_enc;
 	struct sde_encoder_phys *phys;
+	struct dsi_panel *pen_panel;
 	struct sde_kms *sde_kms;
 	unsigned int i;
 
@@ -5152,6 +5193,7 @@ void sde_encoder_kickoff(struct drm_encoder *drm_enc, bool config_changed)
 	if (sde_enc->cur_master)
 		_sde_encoder_update_retire_txq(sde_enc->cur_master, sde_kms);
 	_sde_encoder_mi_fps_gamma(sde_enc);
+	pen_panel = _sde_encoder_mi_fps_pen_prepare(sde_enc);
 
 	/* All phys encs are ready to go, trigger the kickoff */
 	_sde_encoder_kickoff_phys(sde_enc, config_changed);
@@ -5166,6 +5208,11 @@ void sde_encoder_kickoff(struct drm_encoder *drm_enc, bool config_changed)
 	if (sde_enc->autorefresh_solver_disable &&
 			!_sde_encoder_is_autorefresh_enabled(sde_enc))
 		_sde_encoder_update_rsc_client(drm_enc, true);
+
+	if (pen_panel) {
+		dsi_panel_mi_fps_pen(pen_panel);
+		mutex_unlock(&pen_panel->panel_lock);
+	}
 
 	SDE_ATRACE_END("encoder_kickoff");
 }

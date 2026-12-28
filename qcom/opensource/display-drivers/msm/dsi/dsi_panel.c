@@ -1942,6 +1942,13 @@ const char *cmd_set_prop_map[DSI_CMD_SET_MAX] = {
 	"mi,mdss-dsi-fps-60-gamma-command",
 	"mi,mdss-dsi-fps-90-gamma-command",
 	"mi,mdss-dsi-fps-120-gamma-command",
+	"qcom,mdss-dsi-dispparam-pen-120hz-command",
+	"qcom,mdss-dsi-dispparam-pen-90hz-command",
+	"qcom,mdss-dsi-dispparam-pen-60hz-command",
+	"qcom,mdss-dsi-dispparam-pen-50hz-command",
+	"qcom,mdss-dsi-dispparam-pen-48hz-command",
+	"qcom,mdss-dsi-dispparam-pen-30hz-command",
+	"mi,mdss-dsi-dispparam-pen-clear-command",
 };
 
 const char *cmd_set_state_map[DSI_CMD_SET_MAX] = {
@@ -1991,6 +1998,13 @@ const char *cmd_set_state_map[DSI_CMD_SET_MAX] = {
 	"mi,mdss-dsi-fps-60-gamma-command-state",
 	"mi,mdss-dsi-fps-90-gamma-command-state",
 	"mi,mdss-dsi-fps-120-gamma-command-state",
+	"qcom,mdss-dsi-dispparam-pen-120hz-command-state",
+	"qcom,mdss-dsi-dispparam-pen-90hz-command-state",
+	"qcom,mdss-dsi-dispparam-pen-60hz-command-state",
+	"qcom,mdss-dsi-dispparam-pen-50hz-command-state",
+	"qcom,mdss-dsi-dispparam-pen-48hz-command-state",
+	"qcom,mdss-dsi-dispparam-pen-30hz-command-state",
+	"mi,mdss-dsi-dispparam-pen-clear-command-state",
 };
 
 int dsi_panel_get_cmd_pkt_count(const char *data, u32 length, u32 *cnt)
@@ -5006,6 +5020,7 @@ int dsi_panel_post_enable(struct dsi_panel *panel)
 
 	dsi_panel_mi_read_batch(panel);
 	dsi_panel_mi_fps_gamma(panel);
+	dsi_panel_mi_fps_pen(panel);
 error:
 	mutex_unlock(&panel->panel_lock);
 	return rc;
