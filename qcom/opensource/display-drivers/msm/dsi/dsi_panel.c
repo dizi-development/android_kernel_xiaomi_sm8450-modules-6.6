@@ -2929,6 +2929,9 @@ static int dsi_panel_parse_dsc_params(struct dsi_display_mode *mode,
 	priv_info->dsc.config.block_pred_enable = utils->read_bool(utils->data,
 		"qcom,mdss-dsc-block-prediction-enable");
 
+	priv_info->dsc.rgb888_pclk = utils->read_bool(utils->data,
+		"mi,dsc-rgb888-pclk");
+
 	priv_info->dsc.config.slice_count = DIV_ROUND_UP(intf_width,
 		priv_info->dsc.config.slice_width);
 
@@ -2951,9 +2954,12 @@ static int dsi_panel_parse_dsc_params(struct dsi_display_mode *mode,
 
 	priv_info->pclk_scale.numer =
 			priv_info->dsc.config.bits_per_pixel >> 4;
-	priv_info->pclk_scale.denom = msm_get_src_bpc(
-			priv_info->dsc.chroma_format,
-			priv_info->dsc.config.bits_per_component);
+	if (priv_info->dsc.rgb888_pclk)
+		priv_info->pclk_scale.denom = 24;
+	else
+		priv_info->pclk_scale.denom = msm_get_src_bpc(
+				priv_info->dsc.chroma_format,
+				priv_info->dsc.config.bits_per_component);
 
 	mode->timing.dsc_enabled = true;
 	mode->timing.dsc = &priv_info->dsc;
