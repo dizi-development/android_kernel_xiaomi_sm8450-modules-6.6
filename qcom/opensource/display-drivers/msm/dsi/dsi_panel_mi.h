@@ -76,6 +76,9 @@ enum dsi_panel_mi_doze {
  * @underflow_black: Show black instead of blue on video mode underflows.
  * @dfps_vfp:     <fps vfp> pairs overriding the dynamic fps front porches.
  * @dfps_vfp_count: Number of u32 in @dfps_vfp.
+ * @dfps_hporch:  <fps hfp hbp> triples overriding the dynamic fps horizontal
+ *                porches.
+ * @dfps_hporch_count: Number of u32 in @dfps_hporch.
  */
 struct dsi_panel_mi {
 	bool hbm_reg53;
@@ -137,6 +140,8 @@ struct dsi_panel_mi {
 	bool underflow_black;
 	u32 dfps_vfp[8];
 	int dfps_vfp_count;
+	u32 dfps_hporch[12];
+	int dfps_hporch_count;
 };
 
 void dsi_panel_mi_parse(struct dsi_panel *panel);
@@ -181,7 +186,7 @@ bool dsi_panel_mi_fps_pen_clear(struct dsi_panel *panel);
 
 void dsi_panel_mi_fps_pen(struct dsi_panel *panel);
 
-void dsi_panel_mi_override_dfps_vfp(struct dsi_panel *panel,
+void dsi_panel_mi_override_dfps_porches(struct dsi_panel *panel,
 		struct dsi_display_mode *mode);
 
 #endif /* _DSI_PANEL_MI_H_ */
