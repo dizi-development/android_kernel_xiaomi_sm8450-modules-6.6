@@ -25,6 +25,7 @@
 #include "sde_dbg.h"
 #include "dsi_parser.h"
 #include "mi_backlight_sy7758.h"
+#include "mi_bias_ocp2131.h"
 
 #define to_dsi_display(x) container_of(x, struct dsi_display, host)
 #define INT_BASE_10 10
@@ -9151,6 +9152,7 @@ void __init dsi_display_register(void)
 
 	platform_driver_register(&dsi_display_driver);
 
+	mi_bias_ocp2131_init();
 	mi_backlight_sy7758_init();
 }
 
