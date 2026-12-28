@@ -24,6 +24,7 @@
 #include "dsi_pwr.h"
 #include "sde_dbg.h"
 #include "dsi_parser.h"
+#include "mi_backlight_sy7758.h"
 
 #define to_dsi_display(x) container_of(x, struct dsi_display, host)
 #define INT_BASE_10 10
@@ -9149,6 +9150,8 @@ void __init dsi_display_register(void)
 	dsi_display_parse_boot_display_selection();
 
 	platform_driver_register(&dsi_display_driver);
+
+	mi_backlight_sy7758_init();
 }
 
 void __exit dsi_display_unregister(void)

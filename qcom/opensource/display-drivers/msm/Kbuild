@@ -80,6 +80,7 @@ LINUX_INC +=	-I$(DISPLAY_ROOT) \
 	-I$(DISPLAY_ROOT)/msm \
 	-I$(DISPLAY_ROOT)/msm/dp \
 	-I$(DISPLAY_ROOT)/msm/dsi \
+	-I$(DISPLAY_ROOT)/msm/mi_disp \
 	-I$(DISPLAY_ROOT)/msm/sde \
 	-I$(DISPLAY_ROOT)/../mm-drivers/hw_fence/include \
 	-I$(DISPLAY_ROOT)/../mm-drivers/msm_ext_display/include \
@@ -264,6 +265,7 @@ msm_drm-$(CONFIG_DRM_MSM_DSI) += dsi/dsi_phy.o \
 				 dsi/dsi_panel.o \
 				 dsi/dsi_panel_mi.o \
 				 dsi/dsi_display_mi.o \
+				 mi_disp/mi_backlight_sy7758.o \
 				 dsi/dsi_clk_manager.o \
 				 dsi/dsi_display_test.o
 
