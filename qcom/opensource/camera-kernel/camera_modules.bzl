@@ -20,12 +20,14 @@ def _define_module(target, variant):
         cmd = "cat $(SRCS) > $@",
     )
 
-    if target == "waipio":
+    if target in ["parrot", "waipio"]:
         deps.extend([
-            "//vendor/xiaomi/sm8450-modules/qcom/opensource/mmrm-driver:{}_mmrm_driver".format(tv),
             "//vendor/xiaomi/sm8450-modules/qcom/opensource/synx-kernel-v1:synx_headers",
             "//vendor/xiaomi/sm8450-modules/qcom/opensource/synx-kernel-v1:{}_modules".format(tv),
         ])
+
+    if target == "waipio":
+        deps.append("//vendor/xiaomi/sm8450-modules/qcom/opensource/mmrm-driver:{}_mmrm_driver".format(tv))
 
     ddk_module(
         name = "{}_camera".format(tv),
