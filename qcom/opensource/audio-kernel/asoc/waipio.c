@@ -42,6 +42,9 @@
 #include "codecs/lpass-cdc/lpass-cdc.h"
 #include <bindings/audio-codec-port-types.h>
 #include "codecs/lpass-cdc/lpass-cdc-wsa-macro.h"
+#if IS_ENABLED(CONFIG_SND_SOC_SIA91XX)
+#include "codecs/sia91xx/sipa_aux_dev_if.h"
+#endif
 #include "waipio-port-config.h"
 #include "msm-audio-defs.h"
 #include "msm_common.h"
@@ -2434,6 +2437,13 @@ static int msm_asoc_machine_probe(struct platform_device *pdev)
 
 	/* parse upd configuration */
 	msm_parse_upd_configuration(pdev, pdata);
+
+#if IS_ENABLED(CONFIG_SND_SOC_SIA91XX)
+	ret = soc_aux_init_only_sia81xx(pdev, card);
+	if (ret)
+		dev_err(&pdev->dev, "%s: init sia81xx failed, err:%d\n",
+			__func__, ret);
+#endif
 
 	ret = devm_snd_soc_register_card(&pdev->dev, card);
 	if (ret == -EPROBE_DEFER) {
