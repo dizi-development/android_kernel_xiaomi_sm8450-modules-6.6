@@ -53,8 +53,6 @@ enum dsi_panel_mi_doze {
  * @dbv_skip:     Range of DBVs the panel can't display, mapped to the DBV below.
  * @bl_sync_threshold: DBVs above this need the BL sync commands, 0 if unused.
  * @bl_sync:      BL sync is enabled.
- * @bl_scale_permille: Scale of levels sent to the backlight chip, 0 if unused.
- * @bl_scale_max: Highest level sent to the backlight chip.
  * @power_off_delay_ms: Delays after disabling the panel enable GPIO and
  *                after resetting the panel while powering off.
  * @last_fps:     Refresh rate before the current timing switch.
@@ -112,9 +110,6 @@ struct dsi_panel_mi {
 	u32 bl_sync_threshold;
 	bool bl_sync;
 
-	u32 bl_scale_permille;
-	u32 bl_scale_max;
-
 	u32 power_off_delay_ms[2];
 
 	u32 last_fps;
@@ -155,8 +150,6 @@ int dsi_panel_mi_update_cmd_set(struct dsi_panel *panel,
 		enum dsi_cmd_set_type type, u8 reg, const u8 *val, size_t len);
 
 bool dsi_panel_mi_set_backlight(struct dsi_panel *panel, u32 *bl_lvl);
-
-u32 dsi_panel_mi_scale_backlight(struct dsi_panel *panel, u32 bl_lvl);
 
 void dsi_panel_mi_leave_hbm(struct dsi_panel *panel);
 
